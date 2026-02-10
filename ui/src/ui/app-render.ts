@@ -50,6 +50,7 @@ import {
   updateSkillEdit,
   updateSkillEnabled,
 } from "./controllers/skills.ts";
+import { loadTopology } from "./controllers/topology.ts";
 import { loadUsage, loadSessionTimeSeries, loadSessionLogs } from "./controllers/usage.ts";
 import { icons } from "./icons.ts";
 import { normalizeBasePath, TAB_GROUPS, subtitleForTab, titleForTab } from "./navigation.ts";
@@ -641,6 +642,10 @@ export function renderApp(state: AppViewState) {
                 agentSkillsError: state.agentSkillsError,
                 agentSkillsAgentId: state.agentSkillsAgentId,
                 skillsFilter: state.skillsFilter,
+                topologyLoading: state.topologyLoading,
+                topologyError: state.topologyError,
+                topologyGraph: state.topologyGraph,
+                onTopologyRefresh: () => loadTopology(state),
                 onRefresh: async () => {
                   await loadAgents(state);
                   const agentIds = state.agentsList?.agents?.map((entry) => entry.id) ?? [];
@@ -692,6 +697,9 @@ export function renderApp(state: AppViewState) {
                   }
                   if (panel === "cron") {
                     void state.loadCron();
+                  }
+                  if (panel === "topology") {
+                    void loadTopology(state);
                   }
                 },
                 onLoadFiles: (agentId) => loadAgentFiles(state, agentId),

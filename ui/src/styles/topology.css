@@ -1,0 +1,61 @@
+/* ===========================================
+   Topology – Agent wiring graph
+   =========================================== */
+
+.topo-canvas {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.topo-svg {
+  display: block;
+  min-width: 700px;
+}
+
+/* Edges */
+.topo-edge {
+  opacity: 0.5;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+/* Node hover: brighten connected edges */
+.topo-node:hover ~ .topo-edge,
+.topo-node:hover {
+  cursor: default;
+}
+
+.topo-node rect {
+  transition:
+    stroke-width var(--duration-fast) var(--ease-out),
+    filter var(--duration-fast) var(--ease-out);
+}
+
+.topo-node:hover rect {
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.06));
+}
+
+/* Legend */
+.topo-legend {
+  display: flex;
+  gap: 16px;
+  padding: 12px 0 0;
+  flex-wrap: wrap;
+}
+
+.topo-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.topo-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}

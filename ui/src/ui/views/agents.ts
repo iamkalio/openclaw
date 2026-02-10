@@ -1,4 +1,5 @@
 import { html, nothing } from "lit";
+import type { TopologyGraph } from "../controllers/topology.ts";
 import type {
   AgentFileEntry,
   AgentsFilesListResult,
@@ -23,8 +24,16 @@ import {
   formatCronState,
   formatNextRun,
 } from "../presenter.ts";
+import { renderTopology } from "./topology.ts";
 
-export type AgentsPanel = "overview" | "files" | "tools" | "skills" | "channels" | "cron";
+export type AgentsPanel =
+  | "overview"
+  | "files"
+  | "tools"
+  | "skills"
+  | "channels"
+  | "cron"
+  | "topology";
 
 export type AgentsProps = {
   loading: boolean;
@@ -80,6 +89,10 @@ export type AgentsProps = {
   onAgentSkillToggle: (agentId: string, skillName: string, enabled: boolean) => void;
   onAgentSkillsClear: (agentId: string) => void;
   onAgentSkillsDisableAll: (agentId: string) => void;
+  topologyLoading: boolean;
+  topologyError: string | null;
+  topologyGraph: TopologyGraph | null;
+  onTopologyRefresh: () => void;
 };
 
 const TOOL_SECTIONS = [
@@ -590,7 +603,7 @@ export function renderAgents(props: AgentsProps) {
       </section>
       <section class="agents-main">
         ${
-          !selectedAgent
+          !selectedAgent && props.activePanel !== "topology"
             ? html`
                 <div class="card">
                   <div class="card-title">Select an agent</div>
@@ -598,11 +611,15 @@ export function renderAgents(props: AgentsProps) {
                 </div>
               `
             : html`
-              ${renderAgentHeader(
-                selectedAgent,
-                defaultId,
-                props.agentIdentityById[selectedAgent.id] ?? null,
-              )}
+              ${
+                selectedAgent
+                  ? renderAgentHeader(
+                      selectedAgent,
+                      defaultId,
+                      props.agentIdentityById[selectedAgent.id] ?? null,
+                    )
+                  : nothing
+              }
               ${renderAgentTabs(props.activePanel, (panel) => props.onSelectPanel(panel))}
               ${
                 props.activePanel === "overview"
@@ -713,6 +730,16 @@ export function renderAgents(props: AgentsProps) {
                     })
                   : nothing
               }
+              ${
+                props.activePanel === "topology"
+                  ? renderTopology({
+                      loading: props.topologyLoading,
+                      error: props.topologyError,
+                      graph: props.topologyGraph,
+                      onRefresh: props.onTopologyRefresh,
+                    })
+                  : nothing
+              }
             `
         }
       </section>
@@ -756,6 +783,7 @@ function renderAgentTabs(active: AgentsPanel, onSelect: (panel: AgentsPanel) => 
     { id: "skills", label: "Skills" },
     { id: "channels", label: "Channels" },
     { id: "cron", label: "Cron Jobs" },
+    { id: "topology", label: "Topology" },
   ];
   return html`
     <div class="agent-tabs">
